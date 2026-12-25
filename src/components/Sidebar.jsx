@@ -6,7 +6,7 @@ export default function Sidebar({open,onCollapse,onExpand,onLibrary,onChat,activ
  const [preview,setPreview]=useState(false);
  if(!open)return <aside className="side-rail">
   <button className="rail-logo" onClick={onExpand} title="Expand sidebar"><Icon n="logo"/></button>
-  {['newchat','search','sidebar','library'].map(i=><button key={i} className="rail-button" title={i==='sidebar'?'Expand sidebar':i} onClick={i==='sidebar'?onExpand:onChat}><Icon n={i}/></button>)}
+  {['newchat','search','library'].map(i=><button key={i} className="rail-button" title={i} onClick={onChat}><Icon n={i}/></button>)}
   <div className="rail-highlight" onMouseEnter={()=>setPreview(true)} onMouseLeave={()=>setPreview(false)} onFocus={()=>setPreview(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPreview(false)}}>
    <button className={'rail-button '+(active?'side-active':'')} onClick={onLibrary} aria-label="My highlights"><Icon n="highlighter"/></button>
    {preview&&<div className="rail-preview"><small>Highlights</small><button onClick={onLibrary}>My highlights</button>{collections.map(c=><button key={c.id} onClick={()=>{setPreview(false);onOpen(c.id)}}>{c.name}</button>)}</div>}

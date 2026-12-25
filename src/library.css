@@ -124,3 +124,4 @@
 .saved-passage{max-width:760px}
 .saved-table-row{display:flex;align-items:baseline;gap:16px;justify-content:space-between;font-size:14px;line-height:28px;padding:6px 0;border-bottom:1px solid #8882}
 .saved-table-value{margin-left:auto;text-align:right}
+.row-actions>.menu-wrap{opacity:1;pointer-events:auto}

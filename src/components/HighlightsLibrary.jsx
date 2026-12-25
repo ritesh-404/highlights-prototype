@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {Icon} from '../icons.jsx';
 
 const paths={
@@ -25,6 +25,18 @@ function relativeTime(value){
 export default function HighlightsLibrary({collections,pinned,setPinned,onOpen,onDelete,onRename,selected,setSelected}){
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[sort,setSort]=useState('recent'),[menu,setMenu]=useState(null);
  const [editing,setEditing]=useState(null),[nameDraft,setNameDraft]=useState('');
+ useEffect(()=>{
+  if(!menu)return;
+  const dismiss=e=>{
+   const target=e.target;
+   if(target instanceof Element&&target.closest('.menu-wrap'))return;
+   setMenu(null);
+  };
+  const escape=e=>{if(e.key==='Escape')setMenu(null)};
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('keydown',escape);
+  return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape)};
+ },[menu]);
  const finishRename=()=>{if(editing&&nameDraft.trim())onRename(editing,nameDraft.trim());setEditing(null)};
  const visible=useMemo(()=>{
   const rows=collections.filter(c=>(filter!=='pinned'||pinned.includes(c.id))&&(filter!=='notes'||c.entries.some(e=>e.note))&&
@@ -58,7 +70,7 @@ export default function HighlightsLibrary({collections,pinned,setPinned,onOpen,o
        <div className="row-title" title={c.name}>{title}</div>}<div className="row-overview">{rest}{rest.length===140?'…':''}</div>
        <div className="row-meta"><span><Icon n="highlighter" s={13}/>{c.entries.length} Highlights</span><small>{relativeTime(c.createdAt)}</small></div></div>
       <div className="row-actions">
-       {action('pin',pinned.includes(c.id)?'Unpin':'Pin',()=>togglePin(c.id),pinned.includes(c.id))}
+       {selected.length===0&&action('pin',pinned.includes(c.id)?'Unpin':'Pin',()=>togglePin(c.id),pinned.includes(c.id))}
        <div className="menu-wrap" onClick={e=>e.stopPropagation()}>{action('more','More options',()=>setMenu(menu===c.id?null:c.id))}
         {menu===c.id&&<div className="library-menu">
          <button onClick={()=>{if(c.id==='main')location.hash='';else onOpen(c.id);setMenu(null)}}><Glyph name="link" size={16}/>Open conversation</button>
